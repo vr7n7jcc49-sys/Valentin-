@@ -1,0 +1,88 @@
+"use client";
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import confetti from 'canvas-confetti';
+
+export default function ValentinePage() {
+  const [noButtonPos, setNoButtonPos] = useState({ x: 0, y: 0 });
+  const [accepted, setAccepted] = useState(false);
+
+  const handleNoHover = () => {
+    // Generuje náhodnou pozici v rámci viditelného okna (s rezervou)
+    const x = Math.random() * (window.innerWidth - 100) - (window.innerWidth / 2 - 50);
+    const y = Math.random() * (window.innerHeight - 100) - (window.innerHeight / 2 - 50);
+    setNoButtonPos({ x, y });
+  };
+
+  const handleYesClick = () => {
+    setAccepted(true);
+    // Spustí spršku srdíček
+    const duration = 3 * 1000;
+    const end = Date.now() + duration;
+
+    (function frame() {
+      confetti({
+        particleCount: 3,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        colors: ['#ff0000', '#ff69b4']
+      });
+      confetti({
+        particleCount: 3,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        colors: ['#ff0000', '#ff69b4']
+      });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    }());
+  };
+
+  if (accepted) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-pink-50 p-6 text-center">
+        <motion.div 
+          initial={{ scale: 0 }} animate={{ scale: 1 }}
+          className="rounded-3xl bg-white p-8 shadow-xl border-4 border-pink-200"
+        >
+          <h1 className="text-3xl font-bold text-pink-600 mb-4">💖 Best decision ever! 💖</h1>
+          <p className="text-xl text-gray-700">I love you ❤️<br/>Be ready for dinner on February 14.</p>
+          <div className="mt-6 text-4xl">🥰🌹🥂</div>
+        </motion.div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-pink-50 p-4 overflow-hidden">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-extrabold text-pink-600 mb-2">Budeš můj Valentýn? 💌</h1>
+        <p className="text-pink-400 font-medium">Prosím, řekni ano! ✨</p>
+      </div>
+
+      <div className="flex gap-4 items-center justify-center relative w-full h-32">
+        <button
+          onClick={handleYesClick}
+          className="px-8 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full shadow-lg transition-transform hover:scale-110 active:scale-95 z-10"
+        >
+          Ano! 
+        </button>
+
+        <motion.button
+          animate={{ x: noButtonPos.x, y: noButtonPos.y }}
+          onMouseEnter={handleNoHover}
+          onClick={handleNoHover}
+          className="px-8 py-3 bg-red-500 text-white font-bold rounded-full shadow-lg cursor-default"
+        >
+          Ne
+        </motion.button>
+      </div>
+      
+      <div className="mt-20 opacity-40 text-2xl">🌷✨💖✨🌷</div>
+    </main>
+  );
+}
